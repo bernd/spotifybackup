@@ -26,6 +26,8 @@ func infoFunc(cmd *cobra.Command, args []string) {
 	json.Unmarshal(file, &backup)
 	fmt.Printf("Last backup: %v\n", backup.BackupTime)
 	fmt.Printf("Saved tracks: %v\n", len(backup.SavedTracks))
+	fmt.Printf("Saved albums: %v\n", len(backup.SavedAlbums))
+	fmt.Printf("Followed artists: %v\n", len(backup.FollowedArtists))
 
 	// Count unqiue tracks in savedTracks
 	uniqueTracks := make(map[string]bool)

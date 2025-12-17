@@ -2,14 +2,14 @@ spotifybackup
 =============
 
 spotifybackup is a fast and simple command line tool to backup your Spotify
-saved tracks and playlists. It saves all track information.
+saved tracks, saved albums, followed artists, and playlists. It saves all track information.
 
 This application uses a built-in HTTPS OAuth flow to authenticate with Spotify
 automatically through your system browser.
 
-All information about your saved tracks and playlists will be saved to a file
-called `spotify_backup.json`. This file can be large due to the amount of track
-information stored in each playlist.
+All information about your saved tracks, albums, followed artists, and playlists
+will be saved to a file called `spotify_backup.json`. This file can be large due
+to the amount of information stored.
 
 ### Instructions
 
@@ -60,14 +60,14 @@ If you prefer to use your own trusted certificate to avoid browser warnings, you
 **Note:** Both certificate and key files must be provided together. If you're using a custom certificate, make sure it's valid for 127.0.0.1 (or includes it as a Subject Alternative Name).
 
 ### Example
-The following took 49 seconds to backup 213 [playlist objects](https://developer.spotify.com/web-api/object-model/#playlist-object-full)
-and 28,096 [full track objects](https://developer.spotify.com/web-api/object-model/#track-object-full):
 ```bash
-> spotifybackup
+> spotifybackup backup
 (progress printed here)
 > spotifybackup info
 Last backup: 2017-02-17T23:45:59+0000
 Saved tracks: 1908
+Saved albums: 245
+Followed artists: 87
 Playlists: 213 with 26188 tracks
 Unique tracks across savedTracks and playlists: 23138
 ```
@@ -77,6 +77,10 @@ Unique tracks across savedTracks and playlists: 23138
 - `backupTime` - ISO 8601 e.g. `2006-01-02T15:04:05-0700`
 - `savedTracks` - array of [saved track objects](https://developer.spotify.com/web-api/object-model/#saved-track-object)
 (with [full track objects](https://developer.spotify.com/web-api/object-model/#track-object-full))
+- `savedAlbums` - array of [saved album objects](https://developer.spotify.com/documentation/web-api/reference/get-users-saved-albums)
+(with full album information)
+- `followedArtists` - array of [artist objects](https://developer.spotify.com/documentation/web-api/reference/get-followed)
+(full artist information including genres, popularity, and follower counts)
 - `playlists` - array of [simplified playlist objects](https://developer.spotify.com/web-api/object-model/#playlist-object-simplified)
 containing the extra field `fetchedTracks` of [playlist track objects](https://developer.spotify.com/web-api/object-model/#playlist-track-object)
 (with [full track objects](https://developer.spotify.com/web-api/object-model/#track-object-full))

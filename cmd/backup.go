@@ -19,7 +19,7 @@ import (
 
 var backupCmd = &cobra.Command{
 	Use:   "backup",
-	Short: "Backup your Spotify saved tracks and playlists",
+	Short: "Backup your Spotify saved tracks, albums, followed artists, and playlists",
 	Run:   backupFunc,
 }
 
@@ -47,6 +47,7 @@ func backupFunc(cmd *cobra.Command, args []string) {
 			"user-library-read",
 			"playlist-read-private",
 			"playlist-read-collaborative",
+			"user-follow-read",
 		},
 		Endpoint: oauth2.Endpoint{
 			AuthURL:  "https://accounts.spotify.com/authorize",
@@ -91,6 +92,30 @@ func backupFunc(cmd *cobra.Command, args []string) {
 		log.Fatal("there was an error decoding _savedTracks to []trackObject")
 	}
 
+	// Get saved albums
+	_savedAlbums, err := utils.GetAllItems(client, "https://api.spotify.com/v1/me/albums?limit=50")
+	if err != nil {
+		log.Fatal(err)
+	}
+	// Decode savedAlbums []interface{} as []albumObject
+	var savedAlbums []albumObject
+	err = mapstructure.Decode(_savedAlbums, &savedAlbums)
+	if err != nil {
+		log.Fatal("there was an error decoding _savedAlbums to []albumObject")
+	}
+
+	// Get followed artists
+	_followedArtists, err := utils.GetFollowedArtists(client, "https://api.spotify.com/v1/me/following?type=artist&limit=50")
+	if err != nil {
+		log.Fatal(err)
+	}
+	// Decode followedArtists []interface{} as []artistObject
+	var followedArtists []artistObject
+	err = mapstructure.Decode(_followedArtists, &followedArtists)
+	if err != nil {
+		log.Fatal("there was an error decoding _followedArtists to []artistObject")
+	}
+
 	// Get playlists
 	_playlists, err := utils.GetAllItems(client, "https://api.spotify.com/v1/me/playlists")
 	if err != nil {
@@ -126,9 +151,11 @@ func backupFunc(cmd *cobra.Command, args []string) {
 
 	// Encode backup
 	backup := backupFormat{
-		BackupTime:  time.Now().Format("2006-01-02T15:04:05-0700"),
-		SavedTracks: savedTracks,
-		Playlists:   playlistsWithTracks,
+		BackupTime:      time.Now().Format("2006-01-02T15:04:05-0700"),
+		SavedTracks:     savedTracks,
+		SavedAlbums:     savedAlbums,
+		FollowedArtists: followedArtists,
+		Playlists:       playlistsWithTracks,
 	}
 	backupJSON, err := json.Marshal(backup)
 	if err != nil {
@@ -140,6 +167,24 @@ func backupFunc(cmd *cobra.Command, args []string) {
 	if err != nil {
 		log.Fatal(err)
 	}
+}
+
+type albumObject struct {
+	AddedAt string      `json:"added_at"`
+	Album   interface{} `json:"album"`
+}
+
+type artistObject struct {
+	ExternalUrls interface{}   `json:"external_urls"`
+	Followers    interface{}   `json:"followers"`
+	Genres       []string      `json:"genres"`
+	Href         string        `json:"href"`
+	ID           string        `json:"id"`
+	Images       []interface{} `json:"images"`
+	Name         string        `json:"name"`
+	Popularity   int           `json:"popularity"`
+	Type         string        `json:"type"`
+	URI          string        `json:"uri"`
 }
 
 type playlistWithoutTracksObject struct {
@@ -193,9 +238,11 @@ type trackObject struct {
 }
 
 type backupFormat struct {
-	BackupTime  string           `json:"backupTime"`
-	SavedTracks []trackObject    `json:"savedTracks"`
-	Playlists   []playlistObject `json:"playlists"`
+	BackupTime      string           `json:"backupTime"`
+	SavedTracks     []trackObject    `json:"savedTracks"`
+	SavedAlbums     []albumObject    `json:"savedAlbums"`
+	FollowedArtists []artistObject   `json:"followedArtists"`
+	Playlists       []playlistObject `json:"playlists"`
 }
 
 func init() {
