@@ -3,9 +3,8 @@ module spotifybackup
 go 1.25.5
 
 require (
-	github.com/aaron7/go-oauth2webflow v0.0.0-20170216202413-3122b1f56861
-	github.com/aaron7/spotifybackup v0.0.0-20170423115605-31f21a4cab83
 	github.com/mitchellh/mapstructure v1.5.0
+	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/viper v1.21.0
 	github.com/stretchr/testify v1.11.1

@@ -1,6 +1,6 @@
 package main
 
-import "github.com/aaron7/spotifybackup/cmd"
+import "spotifybackup/cmd"
 
 func main() {
 	cmd.Execute()

@@ -3,16 +3,18 @@ package cmd
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io/ioutil"
 	"log"
 	"os"
 	"time"
 
-	oauth2webflow "github.com/aaron7/go-oauth2webflow"
-	"github.com/aaron7/spotifybackup/utils"
 	"github.com/mitchellh/mapstructure"
 	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
 	"golang.org/x/oauth2"
+	"spotifybackup/internal/oauth"
+	"spotifybackup/utils"
 )
 
 var backupCmd = &cobra.Command{
@@ -24,9 +26,23 @@ var backupCmd = &cobra.Command{
 func backupFunc(cmd *cobra.Command, args []string) {
 	// Setup oauth2 config
 	ctx := context.Background()
+
+	// Get and validate Spotify credentials
+	clientID := os.Getenv("SPOTIFY_CLIENT_ID")
+	clientSecret := os.Getenv("SPOTIFY_CLIENT_SECRET")
+
+	if clientID == "" {
+		log.Fatal("Error: SPOTIFY_CLIENT_ID environment variable is not set.\n" +
+			"Please set it with: export SPOTIFY_CLIENT_ID=your_client_id")
+	}
+	if clientSecret == "" {
+		log.Fatal("Error: SPOTIFY_CLIENT_SECRET environment variable is not set.\n" +
+			"Please set it with: export SPOTIFY_CLIENT_SECRET=your_client_secret")
+	}
+
 	conf := &oauth2.Config{
-		ClientID:     os.Getenv("SPOTIFY_CLIENT_ID"),
-		ClientSecret: os.Getenv("SPOTIFY_CLIENT_SECRET"),
+		ClientID:     clientID,
+		ClientSecret: clientSecret,
 		Scopes: []string{
 			"user-library-read",
 			"playlist-read-private",
@@ -38,10 +54,28 @@ func backupFunc(cmd *cobra.Command, args []string) {
 		},
 	}
 
+	// Get OAuth configuration
+	port := viper.GetInt("oauth-port")
+	tlsCert := viper.GetString("tls-cert")
+	tlsKey := viper.GetString("tls-key")
+
+	// Validate port
+	if port <= 0 || port > 65535 {
+		log.Fatalf("Invalid OAuth port %d: must be between 1 and 65535", port)
+	}
+
+	// Validate cert/key are both provided or both empty
+	if (tlsCert == "") != (tlsKey == "") {
+		log.Fatal("Both --tls-cert and --tls-key must be provided together")
+	}
+
+	// Set redirect URL
+	conf.RedirectURL = fmt.Sprintf("https://localhost:%d/callback", port)
+
 	// Get token via the OAuth2 Authorization Flow
-	token, err := oauth2webflow.BrowserAuthCodeFlow(ctx, conf)
+	token, err := oauth.BrowserAuthFlow(ctx, conf, port, tlsCert, tlsKey)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatalf("OAuth authentication failed: %v", err)
 	}
 	client := conf.Client(ctx, token)
 

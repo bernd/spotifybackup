@@ -30,6 +30,21 @@ func init() {
 	cobra.OnInitialize(initConfig)
 
 	RootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default is $HOME/.spotifybackup.yaml)")
+
+	// OAuth port configuration
+	RootCmd.PersistentFlags().IntP("oauth-port", "p", 5000, "Port for OAuth callback server (can also set SPOTIFY_OAUTH_PORT)")
+	viper.BindPFlag("oauth-port", RootCmd.PersistentFlags().Lookup("oauth-port"))
+	viper.BindEnv("oauth-port", "SPOTIFY_OAUTH_PORT")
+
+	// Custom TLS certificate (optional)
+	RootCmd.PersistentFlags().String("tls-cert", "", "Path to TLS certificate file (optional, can also set SPOTIFY_TLS_CERT)")
+	viper.BindPFlag("tls-cert", RootCmd.PersistentFlags().Lookup("tls-cert"))
+	viper.BindEnv("tls-cert", "SPOTIFY_TLS_CERT")
+
+	// Custom TLS key (optional)
+	RootCmd.PersistentFlags().String("tls-key", "", "Path to TLS key file (optional, can also set SPOTIFY_TLS_KEY)")
+	viper.BindPFlag("tls-key", RootCmd.PersistentFlags().Lookup("tls-key"))
+	viper.BindEnv("tls-key", "SPOTIFY_TLS_KEY")
 }
 
 // initConfig reads in config file and ENV variables if set.
