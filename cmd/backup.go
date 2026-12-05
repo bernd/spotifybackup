@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io/ioutil"
+
 	"log"
 	"os"
 	"time"
@@ -163,28 +163,28 @@ func backupFunc(cmd *cobra.Command, args []string) {
 	}
 
 	// Save the backup to a JSON file
-	err = ioutil.WriteFile("spotify_backup.json", backupJSON, 0644)
+	err = os.WriteFile("spotify_backup.json", backupJSON, 0644)
 	if err != nil {
 		log.Fatal(err)
 	}
 }
 
 type albumObject struct {
-	AddedAt string      `json:"added_at"`
-	Album   interface{} `json:"album"`
+	AddedAt string `json:"added_at"`
+	Album   any    `json:"album"`
 }
 
 type artistObject struct {
-	ExternalUrls interface{}   `json:"external_urls"`
-	Followers    interface{}   `json:"followers"`
-	Genres       []string      `json:"genres"`
-	Href         string        `json:"href"`
-	ID           string        `json:"id"`
-	Images       []interface{} `json:"images"`
-	Name         string        `json:"name"`
-	Popularity   int           `json:"popularity"`
-	Type         string        `json:"type"`
-	URI          string        `json:"uri"`
+	ExternalUrls any      `json:"external_urls"`
+	Followers    any      `json:"followers"`
+	Genres       []string `json:"genres"`
+	Href         string   `json:"href"`
+	ID           string   `json:"id"`
+	Images       []any    `json:"images"`
+	Name         string   `json:"name"`
+	Popularity   int      `json:"popularity"`
+	Type         string   `json:"type"`
+	URI          string   `json:"uri"`
 }
 
 type playlistWithoutTracksObject struct {
@@ -194,15 +194,15 @@ type playlistWithoutTracksObject struct {
 }
 
 type playlistObject struct {
-	Collaborative bool          `json:"collaborative"`
-	ExternalUrls  interface{}   `json:"external_urls"`
-	Href          string        `json:"href"`
-	ID            string        `json:"id"`
-	Images        []interface{} `json:"images"`
-	Name          string        `json:"name"`
-	Owner         interface{}   `json:"owner"`
-	Public        bool          `json:"public"`
-	SnapshotID    string        `json:"snapshot_id"`
+	Collaborative bool   `json:"collaborative"`
+	ExternalUrls  any    `json:"external_urls"`
+	Href          string `json:"href"`
+	ID            string `json:"id"`
+	Images        []any  `json:"images"`
+	Name          string `json:"name"`
+	Owner         any    `json:"owner"`
+	Public        bool   `json:"public"`
+	SnapshotID    string `json:"snapshot_id"`
 	Tracks        struct {
 		Href string `json:"href"`
 	} `json:"tracks"`
@@ -212,27 +212,27 @@ type playlistObject struct {
 }
 
 type fullTrackObject struct {
-	Album            interface{}   `json:"album"`
-	Artists          []interface{} `json:"artists"`
-	AvailableMarkets []string      `json:"available_markets"`
-	DiscNumber       int           `json:"disc_number"`
-	DurationMs       int           `json:"duration_ms"`
-	Explicit         bool          `json:"explicit"`
-	ExternalIds      interface{}   `json:"external_ids"`
-	ExternalUrls     interface{}   `json:"external_urls"`
-	Href             string        `json:"href"`
-	ID               string        `json:"id"`
-	Name             string        `json:"name"`
-	Popularity       int           `json:"popularity"`
-	PreviewURL       string        `json:"preview_url"`
-	TrackNumber      int           `json:"track_number"`
-	Type             string        `json:"type"`
-	URI              string        `json:"uri"`
+	Album            any      `json:"album"`
+	Artists          []any    `json:"artists"`
+	AvailableMarkets []string `json:"available_markets"`
+	DiscNumber       int      `json:"disc_number"`
+	DurationMs       int      `json:"duration_ms"`
+	Explicit         bool     `json:"explicit"`
+	ExternalIds      any      `json:"external_ids"`
+	ExternalUrls     any      `json:"external_urls"`
+	Href             string   `json:"href"`
+	ID               string   `json:"id"`
+	Name             string   `json:"name"`
+	Popularity       int      `json:"popularity"`
+	PreviewURL       string   `json:"preview_url"`
+	TrackNumber      int      `json:"track_number"`
+	Type             string   `json:"type"`
+	URI              string   `json:"uri"`
 }
 
 type trackObject struct {
 	AddedAt string          `json:"added_at"`
-	AddedBy interface{}     `json:"added_by"`
+	AddedBy any             `json:"added_by"`
 	IsLocal bool            `json:"is_local"`
 	Track   fullTrackObject `json:"track"`
 }

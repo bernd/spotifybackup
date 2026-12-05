@@ -4,9 +4,9 @@ import (
 	"net/http"
 	"testing"
 
-	"spotifybackup/utils"
 	"github.com/stretchr/testify/assert"
 	gock "gopkg.in/h2non/gock.v1"
+	"spotifybackup/utils"
 )
 
 func Test_GetAllItems__single_page(t *testing.T) {
@@ -21,10 +21,10 @@ func Test_GetAllItems__single_page(t *testing.T) {
 	items, err := utils.GetAllItems(client, "https://api.spotify.com/v1/me/tracks")
 
 	assert.Nil(t, err)
-	assert.Equal(t, []interface{}(
-		[]interface{}{
-			map[string]interface{}{"track": "1"},
-			map[string]interface{}{"track": "2"},
+	assert.Equal(t, []any(
+		[]any{
+			map[string]any{"track": "1"},
+			map[string]any{"track": "2"},
 		},
 	), items)
 }
@@ -52,12 +52,12 @@ func Test_GetAllItems__multiple_pages(t *testing.T) {
 	items, err := utils.GetAllItems(client, "https://api.spotify.com/v1/me/tracks")
 
 	assert.Nil(t, err)
-	assert.Equal(t, []interface{}(
-		[]interface{}{
-			map[string]interface{}{"track": "1"},
-			map[string]interface{}{"track": "2"},
-			map[string]interface{}{"track": "3"},
-			map[string]interface{}{"track": "4"},
+	assert.Equal(t, []any(
+		[]any{
+			map[string]any{"track": "1"},
+			map[string]any{"track": "2"},
+			map[string]any{"track": "3"},
+			map[string]any{"track": "4"},
 		},
 	), items)
 }

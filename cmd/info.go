@@ -3,7 +3,8 @@ package cmd
 import (
 	"encoding/json"
 	"fmt"
-	"io/ioutil"
+	"os"
+
 	"log"
 
 	"github.com/spf13/cobra"
@@ -16,7 +17,7 @@ var infoCmd = &cobra.Command{
 }
 
 func infoFunc(cmd *cobra.Command, args []string) {
-	file, err := ioutil.ReadFile("./spotify_backup.json")
+	file, err := os.ReadFile("./spotify_backup.json")
 	if err != nil {
 		log.Fatal(err)
 	}

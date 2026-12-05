@@ -10,8 +10,8 @@ import (
 )
 
 // GetAllItems fetches items from a url which returns Spotify paging objects
-func GetAllItems(client *http.Client, url string) ([]interface{}, error) {
-	var itemsJSON []interface{}
+func GetAllItems(client *http.Client, url string) ([]any, error) {
+	var itemsJSON []any
 	nextURL := url
 
 	for nextURL != "" {
@@ -56,8 +56,8 @@ func GetAllItems(client *http.Client, url string) ([]interface{}, error) {
 }
 
 type pagingObject struct {
-	Next  string        `json:"next"`
-	Items []interface{} `json:"items"`
+	Next  string `json:"next"`
+	Items []any  `json:"items"`
 }
 
 type followedArtistsResponse struct {
@@ -66,8 +66,8 @@ type followedArtistsResponse struct {
 
 // GetFollowedArtists fetches followed artists from Spotify API
 // The followed artists endpoint returns a nested structure with "artists" containing the paging object
-func GetFollowedArtists(client *http.Client, url string) ([]interface{}, error) {
-	var itemsJSON []interface{}
+func GetFollowedArtists(client *http.Client, url string) ([]any, error) {
+	var itemsJSON []any
 	nextURL := url
 
 	for nextURL != "" {
